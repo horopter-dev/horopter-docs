@@ -48,7 +48,9 @@ cnpg=https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v$CNPG_V
 kubectl apply --server-side -f "$cnpg/cnpg-$CNPG_VERSION.yaml"
 kubectl rollout status deployment/cnpg-controller-manager --namespace cnpg-system --timeout 240s
 kubectl create namespace "$HOROPTER_NAMESPACE"
-kubectl apply --namespace "$HOROPTER_NAMESPACE" -f - << EOF
+# The operator's webhook Service refuses connections until kube-proxy routes to the new pod.
+until
+  kubectl apply --namespace "$HOROPTER_NAMESPACE" -f - << EOF
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -58,6 +60,9 @@ spec:
   storage:
     size: 1Gi
 EOF
+do
+  sleep 2
+done
 kubectl wait cluster horopter-db --namespace "$HOROPTER_NAMESPACE" \
   --for condition=Ready --timeout 240s
 helm install "$HOROPTER_RELEASE" oci://ghcr.io/horopter-dev/charts/horopter \
