@@ -62,13 +62,17 @@ installs the [CloudNativePG](https://cloudnative-pg.io/) operator and a one-inst
 whose generated `-app` Secret already has that shape:
 
 ```bash run timeout=300
+kubectl create namespace "$HOROPTER_NAMESPACE"
 kubectl apply --server-side \
   -f "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v$CNPG_VERSION/cnpg-$CNPG_VERSION.yaml"
 kubectl rollout status deployment/cnpg-controller-manager --namespace cnpg-system --timeout 240s
 ```
 
-```bash run timeout=300
-kubectl create namespace "$HOROPTER_NAMESPACE"
+The operator checks each `Cluster` through an admission webhook, and for a moment after the
+rollout ends the cluster may not yet route to it. If this fails with
+`failed calling webhook`, run it again:
+
+```bash run timeout=300 retry=5
 kubectl apply --namespace "$HOROPTER_NAMESPACE" -f - << EOF
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
@@ -84,7 +88,6 @@ kubectl wait cluster "$HOROPTER_DB_CLUSTER" --namespace "$HOROPTER_NAMESPACE" \
 ```
 
 ```text expect
-namespace/horopter created
 cluster.postgresql.cnpg.io/horopter-db created
 cluster.postgresql.cnpg.io/horopter-db condition met
 ```
