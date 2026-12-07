@@ -182,6 +182,22 @@ describe("checkExport", () => {
     ]);
   });
 
+  it("reads a link destination in angle brackets as the destination inside them", () => {
+    const dir = goodExport({
+      "llms-full.txt":
+        "![ok](</horopter-docs/_next/static/css/a.css>)\n\n" +
+        '![titled](</horopter-docs/_next/static/chunks/b.js> "A title")\n\n' +
+        "![outside](</_next/static/media/c.png>)\n\n" +
+        "![missing](</horopter-docs/_next/static/media/d.png>)\n\n" +
+        "![relative](<./e.png>)\n",
+    });
+    expect(checkExport(dir, basePath)).toEqual([
+      "llms-full.txt references /_next/static/media/c.png, outside the base path /horopter-docs",
+      "llms-full.txt references /horopter-docs/_next/static/media/d.png, which is not in the export",
+      "llms-full.txt links ./e.png, a relative link no reader can follow",
+    ]);
+  });
+
   it("accepts fragments, URLs and footnotes in an llms file", () => {
     const dir = goodExport({
       "llms-full.txt":

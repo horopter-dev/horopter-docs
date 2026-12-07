@@ -5,9 +5,10 @@ import { basePath as siteBasePath } from "#lib/site.ts";
 const robotsMeta = /<meta\s+name="robots"\s+content="([^"]*)"/i;
 const htmlReference = /\s(?:href|src)="(\/[^"]*)"/g;
 const anchorHref = /<a\s[^>]*?\bhref="([^"]+)"/g;
-const textReference = /\((\/[^)\s]*)\)/g;
-const definitionReference = /^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(\/[^\s]*)/gm;
-const linkTarget = /\]\(([^)\s]+)|^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(\S+)/gm;
+// CommonMark: a link destination may be wrapped in angle brackets, and a title may follow it.
+const textReference = /\(<?(\/[^)\s>]*)>?(?:\s+"[^"\n]*")?\)/g;
+const definitionReference = /^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?(\/[^\s>]*)/gm;
+const linkTarget = /\]\(<?([^)\s>]+)|^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?([^\s>]+)/gm;
 const followable = /^(?:\/|#|[a-z][a-z\d+.-]*:)/i;
 // CommonMark: a backtick fence's info string holds no backtick; a fence closes at a line of its
 // own character at least as long, or the end of the file. A code span closes at a backtick run of
