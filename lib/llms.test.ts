@@ -1,12 +1,12 @@
 import { createProcessor } from "@mdx-js/mdx";
 import { remarkLLMs } from "fumadocs-core/mdx-plugins/remark-llms";
 import { describe, expect, it } from "vitest";
-import { llmsMarkdown, resolveLinks, siteHref } from "#lib/llms.ts";
+import { llmsMarkdown, remarkLinkPlaceholders, resolveLinks, siteHref } from "#lib/llms.ts";
 
 async function processedMarkdown(mdx: string): Promise<string> {
   const processor = createProcessor({
     format: "mdx",
-    remarkPlugins: [[remarkLLMs, { ...llmsMarkdown, _data: true }]],
+    remarkPlugins: [remarkLinkPlaceholders, [remarkLLMs, { ...llmsMarkdown, _data: true }]],
   });
   const file = await processor.process(mdx);
   return String(file.data["markdown"]);

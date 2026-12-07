@@ -3,36 +3,52 @@ import {
   type PlaceholderData,
   renderPlaceholder,
 } from "fumadocs-core/mdx-plugins/remark-llms.runtime";
+import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier";
+import type { Nodes, Root } from "mdast";
 import { fileRelative } from "#lib/links.ts";
+
+type SourceFile = Parameters<typeof replaceSource>[0];
 
 function placeholder(data: PlaceholderData): string {
   return `\0${JSON.stringify(data)}\0`;
 }
 
+export const llmsMarkdown: LLMsOptions = {
+  mdxAsPlaceholder: ["Card"],
+};
+
+function replaceWithPlaceholder(file: SourceFile, node: Nodes): void {
+  if (node.type === "link") {
+    replaceSource(
+      file,
+      node,
+      (s) => placeholder({ name: "a", attributes: { href: node.url }, children: s.inner(node) }),
+      "markdown",
+    );
+  } else if (node.type === "definition") {
+    const attributes = { href: node.url, label: node.label ?? node.identifier };
+    replaceSource(
+      file,
+      node,
+      placeholder({ name: "definition", attributes, children: "" }),
+      "markdown",
+    );
+  }
+  if ("children" in node) {
+    for (const child of node.children) {
+      replaceWithPlaceholder(file, child);
+    }
+  }
+}
+
 // The processed markdown is written at build time, before any page has a URL, so links, link
 // definitions and Cards leave it as placeholders that resolveLinks renders once the loader can
 // resolve them.
-export const llmsMarkdown: LLMsOptions = {
-  mdxAsPlaceholder: ["Card"],
-  stringify(node, _parent, state, info) {
-    switch (node.type) {
-      case "link":
-        return placeholder({
-          name: "a",
-          attributes: { href: node.url },
-          children: state.containerPhrasing(node, info),
-        });
-      case "definition":
-        return placeholder({
-          name: "definition",
-          attributes: { href: node.url, label: node.label ?? node.identifier },
-          children: "",
-        });
-      default:
-        return undefined;
-    }
-  },
-};
+export function remarkLinkPlaceholders() {
+  return (tree: Root, file: SourceFile): void => {
+    replaceWithPlaceholder(file, tree);
+  };
+}
 
 function stringAttribute(attributes: Record<string, unknown>, name: string): string {
   const value = attributes[name];
