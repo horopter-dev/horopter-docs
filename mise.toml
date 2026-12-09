@@ -2,4 +2,4 @@
 # Read by CI through jdx/mise-action, so a runner and a dev box run the same versions.
 node = "26.14.0"
 pnpm = "12.25.1"
-prek = "0.5.12"
+prek = "0.6.0"
