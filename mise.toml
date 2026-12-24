@@ -1,5 +1,5 @@
 [tools]
 # Read by CI through jdx/mise-action, so a runner and a dev box run the same versions.
-node = "26.15.0"
-pnpm = "12.29.0"
+node = "26.15.1"
+pnpm = "12.30.1"
 prek = "0.6.1"
