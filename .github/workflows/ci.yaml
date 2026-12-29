@@ -34,7 +34,7 @@ jobs:
       - run: pnpm build
 
   # The hooks contributors run locally, less the two the site job already runs. They need
-  # no Node, so this job installs only prek.
+  # no Node, so this job installs only prek and arbitre.
   hooks:
     name: Hooks
     runs-on: ubuntu-26.04
@@ -47,10 +47,10 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          install_args: prek
+          install_args: prek github:jdx/arbitre
       - run: prek run --all-files --show-diff-on-failure --color=always
         env:
           SKIP: oxlint,oxfmt
-          # Turns on jactionlint's online rules; local runs stay offline.
-          JACTIONLINT_ONLINE: 1
+          # Turns on arbitre's online rules; local runs stay offline.
+          ARBITRE_ONLINE: 1
           GITHUB_TOKEN: ${{ github.token }}
