@@ -7,19 +7,19 @@
     "#*": "./*"
   },
   "scripts": {
-    "build": "pnpm reference && fumadocs-mdx && next build && node scripts/check-export.ts out",
-    "dev": "pnpm reference && fumadocs-mdx && next dev",
+    "build": "pnpm reference && next build && node scripts/check-export.ts out",
+    "dev": "pnpm reference && next dev",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
     "reference": "node scripts/import-reference.ts",
     "test": "vitest run",
     "tutorial": "node scripts/tutorial/run.ts",
-    "types:check": "pnpm reference && fumadocs-mdx && next typegen && tsc --noEmit"
+    "types:check": "pnpm reference && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "fumadocs-core": "16.20.3",
-    "fumadocs-mdx": "15.6.5",
+    "fumadocs-mdx": "16.1.1",
     "fumadocs-ui": "16.20.3",
     "next": "16.5.3",
     "react": "19.3.1",

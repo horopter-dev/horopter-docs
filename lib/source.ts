@@ -1,7 +1,16 @@
 import { loader } from "fumadocs-core/source";
-import { docs } from "#.source/server.ts";
-import { resolveLinks, siteHref } from "#lib/llms.ts";
+import { defineDocs } from "fumadocs-mdx/macro";
+import { llmsMarkdown, resolveLinks, siteHref } from "#lib/llms.ts";
 import { basePath } from "#lib/site.ts";
+
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    postprocess: {
+      includeProcessedMarkdown: llmsMarkdown,
+    },
+  },
+});
 
 export const source = loader({
   baseUrl: "/",

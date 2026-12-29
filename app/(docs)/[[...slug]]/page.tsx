@@ -26,10 +26,10 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full ?? false}>
+    <DocsPage toc={toc} full={page.data.full ?? false}>
       <DocsTitle>
         {isLanding(page) ? <Lockup className="h-16 w-auto" /> : page.data.title}
       </DocsTitle>
